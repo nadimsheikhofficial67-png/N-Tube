@@ -280,10 +280,12 @@ fun AboutScreen(onBack: () -> Unit) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 10.dp, bottom = 14.dp),
                     )
-                    androidx.compose.foundation.layout.Row(
-                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
+                    androidx.compose.foundation.layout.FlowRow(
+                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
                     ) {
                         TextButton(onClick = { runCatching { uriHandler.openUri(com.edureminder.quicktube.core.common.Branding.GITHUB_URL) } }) { Text("GitHub") }
+                        TextButton(onClick = { runCatching { uriHandler.openUri(com.edureminder.quicktube.core.common.Branding.INSTAGRAM_URL) } }) { Text("Instagram") }
+                        TextButton(onClick = { runCatching { uriHandler.openUri(com.edureminder.quicktube.core.common.Branding.FACEBOOK_URL) } }) { Text("Facebook") }
                         TextButton(onClick = { runCatching { uriHandler.openUri(com.edureminder.quicktube.core.common.Branding.TELEGRAM_URL) } }) { Text("Telegram") }
                         TextButton(onClick = { runCatching { uriHandler.openUri(com.edureminder.quicktube.core.common.Branding.WEBSITE_URL) } }) { Text("N Studio") }
                     }
