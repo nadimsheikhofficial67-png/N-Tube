@@ -187,57 +187,65 @@ object PrivacyShieldManager {
             .edit().putString(KEY_DNS, provider.name).apply()
     }
 
-    /** Fast check called from WebView's shouldInterceptRequest (runs on WebView IO thread). */
+    /**
+     * Instant, zero-latency host check called from WebView's shouldInterceptRequest.
+     * NEVER performs blocking network calls on sub-resources so web pages load immediately without black screens.
+     */
     fun shouldBlockHost(host: String?, isMainFrame: Boolean = false): Boolean {
         val h = host?.lowercase()?.trim()?.removePrefix("www.") ?: return false
         val provider = _state.value.dns
         if (provider == PrivateDnsProvider.OFF) return false
 
-        // Adult/malware blocking works on BOTH main frame and sub-resources for Family/Security DNS
+        // Never accidentally block major platforms or CDNs
+        if (isSafeCoreDomain(h)) return false
+
+        // Adult blocking works on BOTH main frame and sub-resources for Family DNS providers
         if (provider.blocksAdult && matchesDomainSet(h, adultHosts)) {
             hostDecisionCache[h] = true
             _state.update { it.copy(blockedCount = it.blockedCount + 1) }
             return true
         }
-        if (isMainFrame) {
-            val doh = provider.dohUrl ?: return false
-            if (provider.blocksAdult || provider == PrivateDnsProvider.CLOUDFLARE_SECURITY || provider == PrivateDnsProvider.QUAD9_SECURITY) {
-                val blocked = hostDecisionCache[h] ?: queryDohBlocked(doh, h).also { hostDecisionCache[h] = it }
-                if (blocked) _state.update { it.copy(blockedCount = it.blockedCount + 1) }
-                return blocked
-            }
-            return false
-        }
+        // Main frames load directly without stalling on DoH network calls
+        if (isMainFrame) return false
+
+        // Only ad-blocking providers block ad/tracker sub-resources
+        if (!provider.blocksAds) return false
 
         hostDecisionCache[h]?.let { cached ->
             if (cached) _state.update { it.copy(blockedCount = it.blockedCount + 1) }
             return cached
         }
 
-        // 1. Instant local blocklist match for ads & trackers
+        // Instant 0ms local ad & tracker filter
         val isKnownAdOrTracker = matchesDomainSet(h, adTrackerHosts) ||
                 h.startsWith("ads.") || h.startsWith("ad.") || h.startsWith("adserver.") ||
                 h.startsWith("analytics.") || h.startsWith("tracker.") || h.startsWith("pixel.") ||
                 h.contains(".doubleclick.") || h.contains(".googlesyndication.")
+        hostDecisionCache[h] = isKnownAdOrTracker
         if (isKnownAdOrTracker) {
-            hostDecisionCache[h] = true
             _state.update { it.copy(blockedCount = it.blockedCount + 1) }
             return true
         }
-
-        // 2. Real DNS-over-HTTPS verification (checks if selected DoH provider blocks host with 0.0.0.0 / NXDOMAIN)
-        val doh = provider.dohUrl
-        if (doh != null) {
-            val blockedByDoh = queryDohBlocked(doh, h)
-            hostDecisionCache[h] = blockedByDoh
-            if (blockedByDoh) {
-                _state.update { it.copy(blockedCount = it.blockedCount + 1) }
-                return true
-            }
-        } else {
-            hostDecisionCache[h] = false
-        }
         return false
+    }
+
+    private fun isSafeCoreDomain(h: String): Boolean {
+        return h == "google.com" || h.endsWith(".google.com") ||
+                h == "gstatic.com" || h.endsWith(".gstatic.com") ||
+                h == "googleapis.com" || h.endsWith(".googleapis.com") ||
+                h == "youtube.com" || h.endsWith(".youtube.com") ||
+                h == "ytimg.com" || h.endsWith(".ytimg.com") ||
+                h == "googlevideo.com" || h.endsWith(".googlevideo.com") ||
+                h == "instagram.com" || h.endsWith(".instagram.com") ||
+                h == "cdninstagram.com" || h.endsWith(".cdninstagram.com") ||
+                h == "fbcdn.net" || h.endsWith(".fbcdn.net") ||
+                h == "facebook.com" || h.endsWith(".facebook.com") ||
+                h == "tiktok.com" || h.endsWith(".tiktok.com") ||
+                h == "tiktokcdn.com" || h.endsWith(".tiktokcdn.com") ||
+                h == "x.com" || h.endsWith(".x.com") ||
+                h == "twitter.com" || h.endsWith(".twitter.com") ||
+                h == "twimg.com" || h.endsWith(".twimg.com") ||
+                h == "github.com" || h.endsWith(".github.com")
     }
 
     private fun matchesDomainSet(host: String, set: Set<String>): Boolean {
@@ -308,14 +316,19 @@ object PrivacyShieldManager {
             return false
         }
         _state.update { it.copy(vpnRegion = region, vpnConnecting = true, vpnError = null) }
-        val proxyRule = withContext(Dispatchers.IO) { findWorkingProxy(region.code) }
+        var effectiveRegion = region
+        var proxyRule = withContext(Dispatchers.IO) { findWorkingProxy(region.code) }
+        if (proxyRule == null && region != VpnRegion.AUTO) {
+            proxyRule = withContext(Dispatchers.IO) { findWorkingProxy("all") }
+            if (proxyRule != null) effectiveRegion = VpnRegion.AUTO
+        }
         if (proxyRule == null) {
             _state.update {
                 it.copy(
                     vpnConnected = false,
                     vpnConnecting = false,
                     vpnEndpoint = null,
-                    vpnError = "No responsive free server right now — try Auto or another region"
+                    vpnError = "No responsive free server right now — try again"
                 )
             }
             return false
@@ -332,7 +345,7 @@ object PrivacyShieldManager {
                     it.copy(
                         vpnConnected = true,
                         vpnConnecting = false,
-                        vpnRegion = region,
+                        vpnRegion = effectiveRegion,
                         vpnEndpoint = proxyRule.substringAfter("://"),
                         vpnError = null,
                     )
@@ -420,19 +433,36 @@ object PrivacyShieldManager {
             }
         }
 
-        // Verify reachability in parallel so connecting takes ~1.5s across any country
-        val unique = candidates.distinct().take(24)
+        // Verify REAL end-to-end HTTPS tunneling through each proxy in parallel!
+        // Plain TCP Socket.connect() is not enough: a broken proxy accepts TCP and then black-screens WebView.
+        val unique = candidates.distinct().take(28)
         val checks = unique.map { rule ->
             async(Dispatchers.IO) {
-                val hp = rule.substringAfter("://")
-                val host = hp.substringBefore(":")
-                val port = hp.substringAfter(":").toIntOrNull() ?: return@async null
-                val alive = runCatching {
-                    Socket().use { s -> s.connect(InetSocketAddress(host, port), 1600); true }
-                }.getOrDefault(false)
-                if (alive) rule else null
+                if (testHttpsProxy(rule)) rule else null
             }
         }
         checks.awaitAll().firstOrNull { it != null }
     }
+
+    /** Sends an actual HTTPS request through the candidate proxy to confirm websites will load reliably. */
+    private fun testHttpsProxy(rule: String): Boolean = runCatching {
+        val isSocks = rule.startsWith("socks5://")
+        val hp = rule.substringAfter("://")
+        val host = hp.substringBefore(":")
+        val port = hp.substringAfter(":").toIntOrNull() ?: return false
+        val proxyType = if (isSocks) java.net.Proxy.Type.SOCKS else java.net.Proxy.Type.HTTP
+        val proxy = java.net.Proxy(proxyType, InetSocketAddress(host, port))
+        val conn = (URL("https://www.google.com/generate_204").openConnection(proxy) as HttpURLConnection).apply {
+            connectTimeout = 2800
+            readTimeout = 2800
+            instanceFollowRedirects = false
+            setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36")
+        }
+        try {
+            val code = conn.responseCode
+            code == 204 || code == 200 || code == 301 || code == 302
+        } finally {
+            conn.disconnect()
+        }
+    }.getOrDefault(false)
 }
