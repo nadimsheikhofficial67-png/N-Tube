@@ -38,7 +38,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.edureminder.quicktube"
+        applicationId = "com.nstudio.ntube"
         // CI sets these from the release run (see .github/workflows/release.yml); local builds are 1.0.8.
         versionCode = (project.findProperty("appVersionCode") as String?)?.toInt() ?: 108
         versionName = (project.findProperty("appVersionName") as String?) ?: "1.0.8"
