@@ -177,19 +177,7 @@ Looking for **N Downloader** on Windows PC? Visit the official web portal to dow
 
 ## ❤️ Support & Donations
 
-**N Tube** is developed and maintained independently by **MD Nadim Mahmud (N Studio)** with zero paywalls, zero subscriptions, and zero video ads. If N Tube saves you time or makes your daily media experience better, you can support ongoing development and server/mirror maintenance using any method below:
-
-### 📱 Mobile Banking (Bangladesh)
-| Service | Type | Number | Note |
-| :--- | :--- | :--- | :--- |
-| **bKash** | Personal | `01705020343` | Send Money |
-| **Rocket (DBBL)** | Personal | `01705020343` | Send Money |
-
-### 🏦 Bank Transfer & Card
-| Method | Details |
-| :--- | :--- |
-| **Prime Bank PLC** | Account Name: `MD NADIM MAHMUD` <br/> Account No: `2151215030042` <br/> Branch: `Joydebpur Branch, Gazipur` <br/> SWIFT: `PRBLBDDH` |
-| **Mastercard** | Card Number: `5399 0021 0378 3258` <br/> Card Holder: `MD NADIM MAHMUD` |
+**N Tube** is developed and maintained independently by **MD Nadim Mahmud (N Studio)** with zero paywalls, zero subscriptions, and zero video ads. If N Tube saves you time or makes your daily media experience better, you can support ongoing development and server/mirror maintenance via cryptocurrency below, or open **Settings → Info → Support & Donations** inside the N Tube app for additional regional support options:
 
 ### 🪙 Cryptocurrency
 | Network | Wallet Address |
@@ -198,7 +186,7 @@ Looking for **N Downloader** on Windows PC? Visit the official web portal to dow
 | **USDT (TRC-20 · TRON)** | `TWTKUMB4KsEEZXMZTXhU7wJ5kg8hzgf99i` |
 | **USDT (ERC-20 · Ethereum)** | `0x94aa7a55997bb49c83e0066837f8e16fac4d8423` |
 
-*(All of these payment details are also built directly into **Settings → Info → Support & Donations** inside the N Tube app with 1-tap Copy buttons!)*
+*(All regional and crypto support methods are built directly into **Settings → Info → Support & Donations** inside the N Tube app with convenient 1-tap Copy buttons.)*
 
 ---
 
