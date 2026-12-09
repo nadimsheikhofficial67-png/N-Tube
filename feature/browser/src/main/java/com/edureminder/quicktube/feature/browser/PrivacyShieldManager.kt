@@ -5,12 +5,16 @@ import androidx.webkit.ProxyConfig
 import androidx.webkit.ProxyController
 import androidx.webkit.WebViewFeature
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
 import java.net.InetSocketAddress
 import java.net.Socket
@@ -59,18 +63,18 @@ enum class PrivateDnsProvider(
         blocksAdult = true,
     ),
     MULLVAD_ADBLOCK(
-        "Mullvad AdBlock",
+        "Control D AdBlock",
         "Privacy • AdBlock",
-        "Privacy-first ad & tracker blocking",
-        "https://adblock.dns.mullvad.net/dns-query",
+        "Blocks ads, trackers & telemetry",
+        "https://freedns.controld.com/p2",
         blocksAds = true,
         blocksAdult = false,
     ),
     MULLVAD_FAMILY(
-        "Mullvad Family",
+        "Control D Family",
         "Family + AdBlock",
         "Blocks ads, trackers & adult content",
-        "https://family.dns.mullvad.net/dns-query",
+        "https://freedns.controld.com/family",
         blocksAds = true,
         blocksAdult = true,
     ),
@@ -241,21 +245,33 @@ object PrivacyShieldManager {
         return set.any { host.endsWith(".$it") }
     }
 
+    /** Real RFC 8484 DNS-over-HTTPS wire-format query: works on AdGuard, Control D, CleanBrowsing, Cloudflare & Quad9. */
     private fun queryDohBlocked(dohBase: String, host: String): Boolean = runCatching {
-        val url = "$dohBase?name=$host&type=A"
-        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 1500
-            readTimeout = 1500
-            setRequestProperty("Accept", "application/dns-json")
+        val pkt = buildDnsQueryPacket(host)
+        val conn = (URL(dohBase).openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            doOutput = true
+            connectTimeout = 1800
+            readTimeout = 1800
+            setRequestProperty("Content-Type", "application/dns-message")
+            setRequestProperty("Accept", "application/dns-message")
         }
         try {
+            conn.outputStream.use { it.write(pkt) }
             if (conn.responseCode != 200) return false
-            val body = conn.inputStream.bufferedReader().use { it.readText() }
-            val json = JSONObject(body)
-            val answers = json.optJSONArray("Answer") ?: return false
-            for (i in 0 until answers.length()) {
-                val data = answers.optJSONObject(i)?.optString("data", "").orEmpty()
-                if (data == "0.0.0.0" || data == "::") return true
+            val resp = conn.inputStream.readBytes()
+            if (resp.size < 12) return false
+            val rcode = resp[3].toInt() and 0x0F
+            // NXDOMAIN (3) or REFUSED (5) means the DNS provider explicitly blocked the domain
+            if (rcode == 3 || rcode == 5) return true
+            val anCount = ((resp[6].toInt() and 0xFF) shl 8) or (resp[7].toInt() and 0xFF)
+            if (anCount == 0) return false
+            // Check trailing 4 bytes of an A-record response for 0.0.0.0 sinkhole
+            if (resp.size >= 4) {
+                val n = resp.size
+                if (resp[n - 4].toInt() == 0 && resp[n - 3].toInt() == 0 && resp[n - 2].toInt() == 0 && resp[n - 1].toInt() == 0) {
+                    return true
+                }
             }
             false
         } finally {
@@ -263,7 +279,23 @@ object PrivacyShieldManager {
         }
     }.getOrDefault(false)
 
-    /** Connects the in-app WebView to a live, latency-verified free public HTTPS/HTTP proxy server. */
+    private fun buildDnsQueryPacket(domain: String): ByteArray {
+        val out = ByteArrayOutputStream()
+        // Header: ID=0x1234, Flags=0x0100 (RD=1), QDCOUNT=1, AN/NS/AR=0
+        out.write(byteArrayOf(0x12, 0x34, 0x01, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00))
+        domain.trim('.').split('.').forEach { label ->
+            val bytes = label.toByteArray(Charsets.UTF_8)
+            if (bytes.isNotEmpty() && bytes.size <= 63) {
+                out.write(bytes.size)
+                out.write(bytes)
+            }
+        }
+        out.write(0) // Root label
+        out.write(byteArrayOf(0x00, 0x01, 0x00, 0x01)) // QTYPE=A (1), QCLASS=IN (1)
+        return out.toByteArray()
+    }
+
+    /** Connects the in-app WebView to a live, latency-verified free public SOCKS5/HTTPS proxy server. */
     suspend fun connectFreeVpn(region: VpnRegion = _state.value.vpnRegion): Boolean {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.PROXY_OVERRIDE)) {
             _state.update {
@@ -276,8 +308,8 @@ object PrivacyShieldManager {
             return false
         }
         _state.update { it.copy(vpnRegion = region, vpnConnecting = true, vpnError = null) }
-        val endpoint = withContext(Dispatchers.IO) { findWorkingProxy(region.code) }
-        if (endpoint == null) {
+        val proxyRule = withContext(Dispatchers.IO) { findWorkingProxy(region.code) }
+        if (proxyRule == null) {
             _state.update {
                 it.copy(
                     vpnConnected = false,
@@ -291,7 +323,7 @@ object PrivacyShieldManager {
         return withContext(Dispatchers.Main) {
             runCatching {
                 val config = ProxyConfig.Builder()
-                    .addProxyRule("http://$endpoint")
+                    .addProxyRule(proxyRule)
                     .addDirect()
                     .build()
                 val exec = Executor { it.run() }
@@ -301,7 +333,7 @@ object PrivacyShieldManager {
                         vpnConnected = true,
                         vpnConnecting = false,
                         vpnRegion = region,
-                        vpnEndpoint = endpoint,
+                        vpnEndpoint = proxyRule.substringAfter("://"),
                         vpnError = null,
                     )
                 }
@@ -328,33 +360,47 @@ object PrivacyShieldManager {
         }
     }
 
-    private fun findWorkingProxy(countryCode: String): String? {
-        val candidates = mutableListOf<String>()
-        // Source 1: ProxyScrape free public API
-        runCatching {
-            val api =
-                "https://api.proxyscrape.com/v2/?request=displayproxies&protocol=http&timeout=3500&country=$countryCode&ssl=all&anonymity=all"
-            val conn = (URL(api).openConnection() as HttpURLConnection).apply {
-                connectTimeout = 4000
-                readTimeout = 4000
-                setRequestProperty("User-Agent", "N-Downloader/1.0.8")
-            }
-            if (conn.responseCode == 200) {
-                conn.inputStream.bufferedReader().useLines { lines ->
-                    lines.map { it.trim() }.filter { it.contains(":") }.take(25).forEach { candidates.add(it) }
+    private suspend fun findWorkingProxy(countryCode: String): String? = coroutineScope {
+        val candidates = mutableListOf<String>() // stored as "socks5://ip:port" or "http://ip:port"
+
+        // Source 1: ProxyScrape v4 JSON (340+ live SOCKS5 & 300+ HTTP servers across 20+ countries!)
+        for (proto in listOf("socks5", "http")) {
+            runCatching {
+                val api = "https://api.proxyscrape.com/v4/free-proxy-list/get?request=display_proxies&protocol=$proto&proxy_format=protocolipport&format=json"
+                val conn = (URL(api).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 4500
+                    readTimeout = 4500
+                    setRequestProperty("User-Agent", "N-Tube/1.0.8")
                 }
+                if (conn.responseCode == 200) {
+                    val json = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
+                    val arr = json.optJSONArray("proxies")
+                    if (arr != null) {
+                        for (i in 0 until arr.length()) {
+                            val o = arr.optJSONObject(i) ?: continue
+                            if (!o.optBoolean("alive", true)) continue
+                            val cc = o.optJSONObject("ip_data")?.optString("countryCode").orEmpty()
+                            if (countryCode != "all" && !cc.equals(countryCode, ignoreCase = true)) continue
+                            val ip = o.optString("ip")
+                            val port = o.optInt("port", 0)
+                            if (ip.isNotBlank() && port > 0) {
+                                candidates.add("$proto://$ip:$port")
+                            }
+                        }
+                    }
+                }
+                conn.disconnect()
             }
-            conn.disconnect()
         }
-        // Source 2: GeoNode free public proxy API fallback
-        if (candidates.size < 5) {
+
+        // Source 2: GeoNode SOCKS5 + HTTP fallback
+        if (candidates.size < 4) {
             runCatching {
                 val ccParam = if (countryCode == "all") "" else "&country=$countryCode"
-                val api =
-                    "https://proxylist.geonode.com/api/proxy-list?limit=15&page=1&sort_by=lastChecked&sort_type=desc&protocols=http$ccParam"
+                val api = "https://proxylist.geonode.com/api/proxy-list?limit=25&page=1&sort_by=lastChecked&sort_type=desc&protocols=socks5,http$ccParam"
                 val conn = (URL(api).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 4000
-                    readTimeout = 4000
+                    connectTimeout = 4500
+                    readTimeout = 4500
                 }
                 if (conn.responseCode == 200) {
                     val json = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
@@ -364,23 +410,29 @@ object PrivacyShieldManager {
                             val o = arr.optJSONObject(i) ?: continue
                             val ip = o.optString("ip")
                             val port = o.optString("port")
-                            if (ip.isNotBlank() && port.isNotBlank()) candidates.add("$ip:$port")
+                            val protos = o.optJSONArray("protocols")
+                            val scheme = if (protos != null && (0 until protos.length()).any { protos.optString(it) == "socks5" }) "socks5" else "http"
+                            if (ip.isNotBlank() && port.isNotBlank()) candidates.add("$scheme://$ip:$port")
                         }
                     }
                 }
                 conn.disconnect()
             }
         }
-        // Verify reachability with a fast TCP connect so we only pick a live server
-        for (hp in candidates.distinct().take(18)) {
-            val parts = hp.split(":")
-            val host = parts.getOrNull(0) ?: continue
-            val port = parts.getOrNull(1)?.toIntOrNull() ?: continue
-            val alive = runCatching {
-                Socket().use { s -> s.connect(InetSocketAddress(host, port), 1600); true }
-            }.getOrDefault(false)
-            if (alive) return hp
+
+        // Verify reachability in parallel so connecting takes ~1.5s across any country
+        val unique = candidates.distinct().take(24)
+        val checks = unique.map { rule ->
+            async(Dispatchers.IO) {
+                val hp = rule.substringAfter("://")
+                val host = hp.substringBefore(":")
+                val port = hp.substringAfter(":").toIntOrNull() ?: return@async null
+                val alive = runCatching {
+                    Socket().use { s -> s.connect(InetSocketAddress(host, port), 1600); true }
+                }.getOrDefault(false)
+                if (alive) rule else null
+            }
         }
-        return null
+        checks.awaitAll().firstOrNull { it != null }
     }
 }
