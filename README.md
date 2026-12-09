@@ -223,6 +223,8 @@ Looking for **N Downloader** on Windows PC? Visit the official web portal to dow
 
 - **Developer:** MD Nadim Mahmud (`N Studio`)
 - **GitHub Profile:** [@nadimsheikhofficial67-png](https://github.com/nadimsheikhofficial67-png)
+- **Instagram:** [@ex.nadimm](https://www.instagram.com/ex.nadimm?utm_source=qr&gwpx=MWM5NXBrcHMydjc1eg==)
+- **Facebook:** [Official Facebook](https://www.facebook.com/share/1cv3R8uB22/)
 - **Official PC Portal:** [n-downloader-admin.vercel.app](https://n-downloader-admin.vercel.app)
 - **Bug Reports & Feature Requests:** [Open an Issue](https://github.com/nadimsheikhofficial67-png/N-Tube/issues)
 
