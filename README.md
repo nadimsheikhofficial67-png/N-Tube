@@ -34,6 +34,35 @@ Designed around an **Apple iOS Liquid Glass** monochrome philosophy, N Tube repl
 
 ---
 
+## 📸 Screenshots
+
+<div align="center">
+
+<table>
+  <tr>
+    <td align="center"><img src="./screenshots/01.jpg" width="210" alt="N Tube Screenshot 1" /></td>
+    <td align="center"><img src="./screenshots/02.jpg" width="210" alt="N Tube Screenshot 2" /></td>
+    <td align="center"><img src="./screenshots/03.jpg" width="210" alt="N Tube Screenshot 3" /></td>
+    <td align="center"><img src="./screenshots/04.jpg" width="210" alt="N Tube Screenshot 4" /></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="./screenshots/05.jpg" width="210" alt="N Tube Screenshot 5" /></td>
+    <td align="center"><img src="./screenshots/06.jpg" width="210" alt="N Tube Screenshot 6" /></td>
+    <td align="center"><img src="./screenshots/07.jpg" width="210" alt="N Tube Screenshot 7" /></td>
+    <td align="center"><img src="./screenshots/08.jpg" width="210" alt="N Tube Screenshot 8" /></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="./screenshots/09.jpg" width="210" alt="N Tube Screenshot 9" /></td>
+    <td align="center"><img src="./screenshots/10.jpg" width="210" alt="N Tube Screenshot 10" /></td>
+    <td align="center"><img src="./screenshots/11.jpg" width="210" alt="N Tube Screenshot 11" /></td>
+    <td align="center"><img src="./logo.png" width="140" alt="N Tube Logo" /><br/><sub><b>N Tube v1.0.8</b></sub></td>
+  </tr>
+</table>
+
+</div>
+
+---
+
 ## ✨ Core Features
 
 ### 1. 🎬 Flow-Style YouTube Experience (Zero Login Required)
