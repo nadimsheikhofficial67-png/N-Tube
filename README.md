@@ -30,7 +30,7 @@
 
 Designed around an **Apple iOS Liquid Glass** monochrome philosophy, N Tube replaces cluttered interfaces, intrusive advertisements, and fragmented downloader utilities with a single cohesive application. Every surface—from the floating translucent 5-tab navigation dock to the scroll-to-hide Home header, multi-track dubbed audio selector, and in-app floating picture-in-picture popup—is engineered for fluid 60–120Hz responsiveness on modern Android devices.
 
-> **Important Notice:** This repository serves as the **official public distribution, documentation, and release hub** for **N Tube Mobile**. N Tube is distributed as **proprietary freeware**—no application source code is published here. Official signed Android APKs, release notes, and verified updates are published exclusively through the [GitHub Releases](https://github.com/nadimsheikhofficial67-png/N-Tube/releases) page.
+> **Trademark & Branding Notice:** This repository hosts the official **N Tube** Android source code, documentation, and verified releases. The **N Tube** name, **Apple-style Cat logo**, and **N Studio** branding are protected trademarks—unauthorized rebranding, commercial resale, or redistribution of modified builds under the N Tube name or logo is prohibited. Official signed APKs are published exclusively through [GitHub Releases](https://github.com/nadimsheikhofficial67-png/N-Tube/releases).
 
 ---
 
@@ -182,8 +182,8 @@ For videos that include multiple dubbed audio tracks, tap the **Headphones** pil
 ### 7. How do I enable the iOS 26.4 Emoji Pack across the app?
 Go to **Settings** and look at the **iOS 26.4 Emoji Pack** card near the top. Tap **Download & Apply** (approximately `30 MB`). Once downloaded, Apple's iOS 26.4 emojis immediately apply across video titles, comments, search, lyrics, and profile badges, and you can toggle them on or off anytime with a single switch.
 
-### 8. Why is the source code not uploaded in this repository?
-N Tube is distributed as **proprietary freeware** to protect its custom integrations, branding, and update integrity. Official signed APKs, documentation, release notes, and verified updates are published exclusively here by the developer (`@nadimsheikhofficial67-png`).
+### 8. Can someone rebrand or redistribute N Tube under the same name and logo?
+While the Android source code is temporarily published for store verification, the **N Tube** name, **Cat logo**, and **N Studio** branding remain protected under the repository's `LICENSE` and Trademark Notice. Official verified builds and auto-updates are signed and distributed strictly through `@nadimsheikhofficial67-png/N-Tube`.
 
 ---
 
@@ -228,11 +228,14 @@ Looking for **N Downloader** on Windows PC? Visit the official web portal to dow
 
 ---
 
-## 📄 Distribution & Proprietary Notice
+## 📄 License & Trademark Notice
 
-Copyright © 2026 **MD Nadim Mahmud (N Studio)**. All rights reserved.
+Copyright © 2026 **MD Nadim Mahmud (N Studio)**.
 
-**N Tube** is **closed-source proprietary freeware**. You are welcome to download, install, and share links to the official releases published in this repository. Decompiling, reverse engineering, redistributing modified APKs, or rebranding N Tube binaries without explicit written permission from the developer is prohibited.
+Licensed under **GNU GPL v3.0** with **N Tube Trademark & Branding Protection** (see [LICENSE](./LICENSE)).
+
+- You may inspect and study the code, and install official releases published in this repository.
+- **Trademark Protection:** Permission is **NOT** granted to use the **"N Tube"** name, **"N Studio"** name, or the **N Tube Cat logo** (`logo.png`) in modified, forked, or redistributed builds. Any fork or derivative must remove all N Tube branding and logos.
 
 <div align="center">
   <br />
