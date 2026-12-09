@@ -8,9 +8,9 @@ object Branding {
 
     const val GITHUB_URL = "https://github.com/nadimsheikhofficial67-png"
     const val TELEGRAM_URL = "https://t.me/nfliexbd788899"
-    const val INSTAGRAM_URL = "https://www.instagram.com/ex.nadimm?jplx=MWM5NXBrcHMydjc1eg=="
-    const val WEBSITE_URL = "https://nstdio-bangladesh.netlify.app/"
-    const val FACEBOOK_URL = "https://www.facebook.com/share/19vrEZtDxy/"
+    const val INSTAGRAM_URL = "https://www.instagram.com/ex.nadimm?utm_source=qr&gwpx=MWM5NXBrcHMydjc1eg=="
+    const val WEBSITE_URL = "https://n-downloader-admin.vercel.app/"
+    const val FACEBOOK_URL = "https://www.facebook.com/share/1cv3R8uB22/"
 
     /**
      * Added to the end of every file name, before the extension. Letters, digits, spaces, a dash and dots only, so the
