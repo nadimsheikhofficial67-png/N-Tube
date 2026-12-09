@@ -4,9 +4,9 @@
 
 # N Tube
 
-### Next-Generation Video, Music & Universal Media Downloader for Android
+### The Ultimate Alternative to Snaptube, VidMate & YouTube for Android
 
-**Apple iOS Liquid Glass Aesthetic • Ad-Free YouTube & Flow Player • Live Synced Lyrics Music Studio • In-App Privacy Browser + 20-Country Free VPN • 1-Click iOS 26.4 Emoji Pack • Direct Gallery & Downloads Saving**
+**Ad-Free YouTube Alternative • Snaptube & VidMate Alternative • Apple iOS Liquid Glass Aesthetic • Live Synced Lyrics Music Studio • In-App Privacy Browser + 20-Country Free VPN • 1-Click iOS 26.4 Emoji Pack • Direct Gallery & Downloads Saving**
 
 [![Version](https://img.shields.io/badge/Release-v1.0.8-black?style=for-the-badge&logo=android&logoColor=white)](https://github.com/nadimsheikhofficial67-png/N-Tube/releases/latest)
 [![Platform](https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-1C1C1E?style=for-the-badge)](https://github.com/nadimsheikhofficial67-png/N-Tube/releases)
@@ -46,15 +46,15 @@ Designed around an **Apple iOS Liquid Glass** monochrome philosophy, N Tube repl
     <td align="center"><img src="./screenshots/04.jpg" width="210" alt="N Tube Screenshot 4" /></td>
   </tr>
   <tr>
-    <td align="center"><img src="./screenshots/05.jpg" width="210" alt="N Tube Screenshot 5" /></td>
-    <td align="center"><img src="./screenshots/06.jpg" width="210" alt="N Tube Screenshot 6" /></td>
-    <td align="center"><img src="./screenshots/07.jpg" width="210" alt="N Tube Screenshot 7" /></td>
+    <td align="center"><img src="./screenshots/10.jpg" width="210" alt="N Tube Screenshot 10" /></td>
+    <td align="center"><img src="./screenshots/11.jpg" width="210" alt="N Tube Screenshot 11" /></td>
+    <td align="center"><img src="./screenshots/09.jpg" width="210" alt="N Tube Screenshot 9" /></td>
     <td align="center"><img src="./screenshots/08.jpg" width="210" alt="N Tube Screenshot 8" /></td>
   </tr>
   <tr>
-    <td align="center"><img src="./screenshots/09.jpg" width="210" alt="N Tube Screenshot 9" /></td>
-    <td align="center"><img src="./screenshots/10.jpg" width="210" alt="N Tube Screenshot 10" /></td>
-    <td align="center"><img src="./screenshots/11.jpg" width="210" alt="N Tube Screenshot 11" /></td>
+    <td align="center"><img src="./screenshots/05.jpg" width="210" alt="N Tube Screenshot 5" /></td>
+    <td align="center"><img src="./screenshots/06.jpg" width="210" alt="N Tube Screenshot 6" /></td>
+    <td align="center"><img src="./screenshots/07.jpg" width="210" alt="N Tube Screenshot 7" /></td>
     <td align="center"><img src="./logo.png" width="140" alt="N Tube Logo" /><br/><sub><b>N Tube v1.0.8</b></sub></td>
   </tr>
 </table>
