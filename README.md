@@ -8,13 +8,13 @@
 
 **Apple iOS Liquid Glass Aesthetic • Ad-Free YouTube & Flow Player • Live Synced Lyrics Music Studio • In-App Privacy Browser + 20-Country Free VPN • 1-Click iOS 26.4 Emoji Pack • Direct Gallery & Downloads Saving**
 
-[![Version](https://img.shields.io/badge/Release-v1.0.8-black?style=for-the-badge&logo=android&logoColor=white)](https://github.com/nadimsheikhofficial67-png/N-Downloader-Mobile/releases/latest)
-[![Platform](https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-1C1C1E?style=for-the-badge)](https://github.com/nadimsheikhofficial67-png/N-Downloader-Mobile/releases)
+[![Version](https://img.shields.io/badge/Release-v1.0.8-black?style=for-the-badge&logo=android&logoColor=white)](https://github.com/nadimsheikhofficial67-png/N-Tube/releases/latest)
+[![Platform](https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-1C1C1E?style=for-the-badge)](https://github.com/nadimsheikhofficial67-png/N-Tube/releases)
 [![Distribution](https://img.shields.io/badge/License-Proprietary%20Freeware-007AFF?style=for-the-badge)](#-distribution--proprietary-notice)
 [![PC Version](https://img.shields.io/badge/PC%20Edition-Windows%20Live-2563EB?style=for-the-badge)](https://n-downloader-admin.vercel.app)
 
 <p>
-  <a href="https://github.com/nadimsheikhofficial67-png/N-Downloader-Mobile/releases/latest"><strong>⬇️ Download Latest APK</strong></a> •
+  <a href="https://github.com/nadimsheikhofficial67-png/N-Tube/releases/latest"><strong>⬇️ Download Latest APK</strong></a> •
   <a href="#-core-features"><strong>✨ Explore Features</strong></a> •
   <a href="#-installation-guide"><strong>📱 Installation Guide</strong></a> •
   <a href="#-support--donations"><strong>❤️ Support Developer</strong></a>
@@ -30,7 +30,7 @@
 
 Designed around an **Apple iOS Liquid Glass** monochrome philosophy, N Tube replaces cluttered interfaces, intrusive advertisements, and fragmented downloader utilities with a single cohesive application. Every surface—from the floating translucent 5-tab navigation dock to the scroll-to-hide Home header, multi-track dubbed audio selector, and in-app floating picture-in-picture popup—is engineered for fluid 60–120Hz responsiveness on modern Android devices.
 
-> **Important Notice:** This repository serves as the **official public distribution, documentation, and release hub** for **N Tube Mobile**. N Tube is distributed as **proprietary freeware**—no application source code is published here. Official signed Android APKs, release notes, and verified updates are published exclusively through the [GitHub Releases](https://github.com/nadimsheikhofficial67-png/N-Downloader-Mobile/releases) page.
+> **Important Notice:** This repository serves as the **official public distribution, documentation, and release hub** for **N Tube Mobile**. N Tube is distributed as **proprietary freeware**—no application source code is published here. Official signed Android APKs, release notes, and verified updates are published exclusively through the [GitHub Releases](https://github.com/nadimsheikhofficial67-png/N-Tube/releases) page.
 
 ---
 
@@ -103,13 +103,13 @@ Browse, log into social accounts to access private/followed content, and capture
 - **Recycle Bin & Deleted History:** Accidentally deleted a file? Recover it from the in-app Recycle Bin or re-download from your Deleted Downloads log.
 - **Storage Clean, Large Files Finder & App Uninstaller:** Free up phone space by scanning temporary caches, finding oversized media files, and uninstalling unused apps.
 - **1-File Backup & Restore (`Settings → Backup & restore`):** Export all of your **local subscriptions, watch history, playlists, Watch Later list, and settings** into a single `.json` file. Even if you uninstall N Tube or switch to a new phone, restoring that file brings everything back immediately.
-- **Verified GitHub Auto-Updater:** N Tube automatically checks this repository's official [GitHub Releases](https://github.com/nadimsheikhofficial67-png/N-Downloader-Mobile/releases) on launch and enforces verified updates so every user stays protected with the latest extractors, security patches, and features.
+- **Verified GitHub Auto-Updater:** N Tube automatically checks this repository's official [GitHub Releases](https://github.com/nadimsheikhofficial67-png/N-Tube/releases) on launch and enforces verified updates so every user stays protected with the latest extractors, security patches, and features.
 
 ---
 
 ## 📱 Installation Guide
 
-1. Open the **[Latest Release](https://github.com/nadimsheikhofficial67-png/N-Downloader-Mobile/releases/latest)** page on this repository.
+1. Open the **[Latest Release](https://github.com/nadimsheikhofficial67-png/N-Tube/releases/latest)** page on this repository.
 2. Choose the APK built for your device:
    - **`N-Tube-v1.0.8-arm64-v8a.apk`** (`~46.6 MB`) — **Recommended** for almost all modern Android phones (64-bit ARM, smaller & faster).
    - **`N-Tube-v1.0.8.apk`** (`~59.8 MB`) — **Universal** APK supporting all CPU architectures (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86`).
@@ -164,7 +164,7 @@ N Tube respects user privacy and avoids invasive data collection:
 - **No Forced Google/YouTube Login:** Watch videos, subscribe to channels, like/dislike, and manage playlists 100% locally on your device.
 - **On-Device Storage & Scoped MediaStore:** Downloads are written cleanly into `Download/N Tube` using Android's official MediaStore API on Android 10+.
 - **Optional Diagnostics:** Anonymous crash/usage diagnostics can be toggled off anytime in `Settings → Privacy`.
-- **Proprietary Release Verification:** Official updates are fetched strictly from `api.github.com/repos/nadimsheikhofficial67-png/N-Downloader-Mobile/releases/latest` and verified before installation.
+- **Proprietary Release Verification:** Official updates are fetched strictly from `api.github.com/repos/nadimsheikhofficial67-png/N-Tube/releases/latest` and verified before installation.
 
 ---
 
@@ -195,7 +195,7 @@ Looking for **N Downloader** on Windows PC? Visit the official web portal to dow
 - **Developer:** MD Nadim Mahmud (`N Studio`)
 - **GitHub Profile:** [@nadimsheikhofficial67-png](https://github.com/nadimsheikhofficial67-png)
 - **Official PC Portal:** [n-downloader-admin.vercel.app](https://n-downloader-admin.vercel.app)
-- **Bug Reports & Feature Requests:** [Open an Issue](https://github.com/nadimsheikhofficial67-png/N-Downloader-Mobile/issues)
+- **Bug Reports & Feature Requests:** [Open an Issue](https://github.com/nadimsheikhofficial67-png/N-Tube/issues)
 
 ---
 
